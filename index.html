@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日本語教員試験">
+<meta name="theme-color" content="#1a1a2e">
+<title>日本語教員試験 学習管理</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi5pel5pys6Kqe5pWZ5ZCR6Ki677yS5a2m566h566h7Wild","crossorigin="use-credentials">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+
+:root {
+  --ink: #1a1a2e;
+  --paper: #f5f0e8;
+  --accent: #c0392b;
+  --accent2: #e67e22;
+  --gold: #d4a843;
+  --muted: #7f8c8d;
+  --success: #27ae60;
+  --warning: #f39c12;
+  --danger: #e74c3c;
+  --card: #fffdf7;
+  --border: #d5cfc0;
+  --shadow: rgba(26,26,46,0.12);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  background: var(--ink);
+  color: var(--ink);
+}
+
+/* ===== LOGIN SCREEN ===== */
+#login-screen {
+  position: fixed; inset: 0;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 40px 24px;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(192,57,43,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(212,168,67,0.1) 0%, transparent 40%);
+}
+
+.login-logo {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--paper);
+  text-align: center;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.login-logo span { color: var(--gold); }
+
+.login-sub {
+  color: rgba(245,240,232,0.5);
+  font-size: 0.8rem;
+  text-align: center;
+  margin-bottom: 48px;
+  letter-spacing: 0.1em;
+}
+
+.login-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  color: #333;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 32px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+  letter-spacing: 0.03em;
+}
+
+.login-btn:active { transform: scale(0.97); }
+
+.login-btn svg { width: 22px; height: 22px; }
+
+.login-note {
+  color: rgba(245,240,232,0.3);
+  font-size: 0.72rem;
+  text-align: center;
+  margin-top: 24px;
+  line-height: 1.6;
+}
+
+/* ===== APP SHELL ===== */
+#app {
+  display: none;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--paper);
+}
+
+#app.visible { display: flex; }
+
+/* HEADER */
+.app-header {
+  background: var(--ink);
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-header-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--paper);
+  line-height: 1.2;
+}
+
+.app-header-title span { color: var(--gold); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.countdown-pill {
+  background: rgba(212,168,67,0.15);
+  border: 1px solid rgba(212,168,67,0.3);
+  border-radius: 20px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.countdown-pill .num {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.countdown-pill .lbl {
+  font-size: 0.6rem;
+  color: rgba(245,240,232,0.5);
+  line-height: 1;
+}
+
+.user-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  cursor: pointer;
+  object-fit: cover;
+}
+
+.user-avatar-placeholder {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+  cursor: pointer;
+}
+
+/* CONTENT */
+.app-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 14px calc(var(--safe-bottom) + 80px);
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--ink);
+  border-top: 1px solid rgba(212,168,67,0.2);
+  padding: 8px 0 calc(var(--safe-bottom) + 4px);
+  display: flex;
+  z-index: 50;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 2px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: rgba(245,240,232,0.4);
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.03em;
+  transition: color 0.2s;
+}
+
+.nav-item .nav-icon { font-size: 1.2rem; line-height: 1; }
+.nav-item.active { color: var(--gold); }
+
+/* TABS */
+.tab { display: none; }
+.tab.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 10px var(--shadow);
+  margin-bottom: 14px;
+}
+
+.card-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* STAT GRID */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.stat-card.red::before { background: var(--accent); }
+.stat-card.green::before { background: var(--success); }
+.stat-card.orange::before { background: var(--warning); }
+.stat-card.gold::before { background: var(--gold); }
+
+.stat-num {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+.stat-sub { font-size: 0.65rem; color: var(--muted); }
+
+/* PROGRESS */
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 6px 0 3px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+/* SUBJECT ITEMS */
+.subject-item {
+  padding: 11px 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.subject-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 7px;
+}
+
+.subject-name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.priority-badge {
+  font-size: 0.6rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.priority-high { background: rgba(192,57,43,0.15); color: var(--accent); }
+.priority-mid { background: rgba(230,126,34,0.15); color: var(--accent2); }
+.priority-low { background: rgba(39,174,96,0.15); color: var(--success); }
+
+/* ALERT */
+.alert {
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  margin-bottom: 12px;
+  line-height: 1.5;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.alert-warning { background: rgba(243,156,18,0.1); border-left: 3px solid var(--warning); color: #7d6608; }
+.alert-success { background: rgba(39,174,96,0.1); border-left: 3px solid var(--success); color: #1d6a3a; }
+.alert-danger  { background: rgba(231,76,60,0.1); border-left: 3px solid var(--danger); color: #922b21; }
+.alert-info    { background: rgba(52,152,219,0.1); border-left: 3px solid #3498db; color: #1a5276; }
+
+/* CHECKLIST */
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  margin-bottom: 7px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.2s;
+  -webkit-user-select: none;
+}
+
+.checklist-item.done {
+  opacity: 0.55;
+  background: rgba(39,174,96,0.04);
+}
+
+.checklist-item.done .checklist-text { text-decoration: line-through; color: var(--muted); }
+
+.checklist-cb {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+}
+
+.checklist-item.done .checklist-cb {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+.checklist-text { font-size: 0.83rem; line-height: 1.4; }
+.checklist-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+/* SCHEDULE TABLE */
+.schedule-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  min-width: 480px;
+}
+
+.schedule-table th {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 8px;
+  text-align: left;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  position: sticky; top: 0;
+}
+
+.schedule-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.schedule-table tr.today td { background: rgba(192,57,43,0.07); }
+.schedule-table tr.done-row td { opacity: 0.45; }
+.schedule-table tr.blocked td { background: rgba(231,76,60,0.04); }
+.schedule-table tr.weekend td { background: rgba(52,152,219,0.03); }
+
+.day-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.day-sat { background: rgba(52,152,219,0.15); color: #1a6ba0; }
+.day-sun { background: rgba(192,57,43,0.15); color: var(--accent); }
+.day-week { background: rgba(127,140,141,0.12); color: var(--muted); }
+.day-today { background: var(--gold); color: var(--ink); }
+.day-blocked { background: rgba(231,76,60,0.12); color: var(--danger); }
+
+/* TIMER */
+.timer-wrap { text-align: center; padding: 8px 0; }
+
+.pomo-ring {
+  width: 140px; height: 140px;
+  margin: 0 auto 12px;
+  position: relative;
+}
+
+.pomo-ring svg { transform: rotate(-90deg); }
+
+.ring-label {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.timer-display {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin: 8px 0 4px;
+}
+
+.timer-mode-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+  letter-spacing: 0.08em;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+/* BUTTONS */
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 20px;
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.04em;
+}
+
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--accent); color: white; }
+.btn-secondary { background: var(--ink); color: white; }
+.btn-outline { background: transparent; border: 2px solid var(--border); color: var(--ink); }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-success { background: var(--success); color: white; }
+.btn-sm { padding: 7px 14px; font-size: 0.75rem; }
+.btn-block { width: 100%; margin-bottom: 8px; }
+
+/* FORM */
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; letter-spacing: 0.08em; display: block; margin-bottom: 5px; }
+
+.form-input, .form-select, textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  font-size: 0.88rem;
+  color: var(--ink);
+  background: var(--card);
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.form-input:focus, .form-select:focus, textarea:focus { border-color: var(--gold); }
+textarea { resize: vertical; min-height: 70px; }
+
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* LOG ENTRY */
+.log-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  background: var(--paper);
+}
+
+.log-detail { flex: 1; font-size: 0.8rem; }
+.log-date { font-size: 0.68rem; color: var(--muted); }
+.log-hours { font-weight: 700; color: var(--accent); font-size: 0.88rem; }
+
+/* QUOTE */
+.quote-card {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.quote-text {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+.quote-author { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.1em; }
+
+/* COACH */
+.coach-bubble {
+  background: linear-gradient(135deg, #1a1a2e, #2c3e50);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.coach-bubble p { font-size: 0.85rem; line-height: 1.7; margin-bottom: 8px; }
+.coach-bubble strong { color: var(--gold); }
+
+/* RECOVERY */
+.recovery-block {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  background: var(--paper);
+}
+
+.recovery-title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.recovery-list li {
+  list-style: none;
+  font-size: 0.8rem;
+  padding: 3px 0;
+  display: flex;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.recovery-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+/* SYNC STATUS */
+.sync-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.sync-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.sync-dot.online { background: var(--success); }
+.sync-dot.syncing { background: var(--warning); animation: pulse 1s infinite; }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* WEEK BAR */
+.week-chart {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 56px;
+  margin: 8px 0;
+}
+
+.week-bar-item {
+  flex: 1;
+  background: var(--border);
+  border-radius: 3px 3px 0 0;
+  position: relative;
+}
+
+.week-bar-fill {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top, var(--accent), var(--accent2));
+  transition: height 0.5s ease;
+}
+
+.week-labels {
+  display: flex;
+  gap: 4px;
+}
+
+.week-label {
+  flex: 1;
+  text-align: center;
+  font-size: 0.62rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* LOADING */
+#loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 998;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loading-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid rgba(212,168,67,0.2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  color: rgba(245,240,232,0.5);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 90px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid rgba(212,168,67,0.3);
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-size: 0.82rem;
+  z-index: 200;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  animation: toastIn 0.2s ease;
+}
+
+@keyframes toastIn { from { opacity:0; transform: translateX(-50%) translateY(10px); } }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.mb-3 { margin-bottom: 12px; }
+.text-muted { color: var(--muted); font-size: 0.8rem; }
+.text-center { text-align: center; }
+.mt-2 { margin-top: 8px; }
+.section-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">読み込み中...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none">
+  <div class="login-logo"><span>令和8年度</span><br>日本語教員試験<br>学習管理アプリ</div>
+  <div class="login-sub">合格まで伴走するスマート学習管理</div>
+  <button class="login-btn" onclick="signInWithGoogle()">
+    <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    Googleでログイン
+  </button>
+  <div class="login-note">学習データはGoogleアカウントに<br>安全に同期されます</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="app-header">
+    <div class="app-header-title"><span>令和8年度</span> 日本語教員試験</div>
+    <div class="header-right">
+      <div class="countdown-pill">
+        <div>
+          <div class="num" id="cd-exam">--</div>
+          <div class="lbl">試験まで</div>
+        </div>
+      </div>
+      <div id="user-avatar-wrap"></div>
+    </div>
+  </div>
+
+  <div class="app-content">
+    <!-- DASHBOARD -->
+    <div class="tab active" id="tab-dashboard">
+      <div id="sync-status" class="sync-bar"><div class="sync-dot" id="sync-dot"></div><span id="sync-text">同期中...</span></div>
+      <div id="dash-alerts"></div>
+      <div class="stat-grid">
+        <div class="stat-card red">
+          <div class="stat-num" id="d-done">0</div>
+          <div class="stat-label">完了動画</div>
+          <div class="stat-sub">/ 900本</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-num" id="d-pct">0%</div>
+          <div class="stat-label">全体進捗</div>
+          <div class="stat-sub" id="d-remain">残り900本</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-num" id="d-hours">0h</div>
+          <div class="stat-label">累計時間</div>
+          <div class="stat-sub">目標525h</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-num" id="d-streak">0</div>
+          <div class="stat-label">連続学習</div>
+          <div class="stat-sub">days streak</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📚 科目別進捗</div>
+        <div id="subject-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 今週の学習（時間）</div>
+        <div class="week-chart" id="week-chart"></div>
+        <div class="week-labels">
+          <div class="week-label">月</div><div class="week-label">火</div><div class="week-label">水</div>
+          <div class="week-label">木</div><div class="week-label">金</div><div class="week-label">土</div><div class="week-label">日</div>
+        </div>
+        <div class="text-muted text-center mt-2" id="week-total">今週: 0時間</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 今日のタスク</div>
+        <div id="today-task"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ クイック記録</div>
+        <div class="form-row-2 mb-3">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">科目</label>
+            <select class="form-select" id="q-subj">
+              <option value="grammar">文法</option>
+              <option value="phonics">音声</option>
+              <option value="social">社会・心理</option>
+              <option value="lang">言語と教育</option>
+              <option value="ict">教育とICT</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">動画数</label>
+            <input type="number" class="form-input" id="q-vids" value="2" min="0" max="20">
+          </div>
+        </div>
+        <div class="form-group mb-3">
+          <label class="form-label">学習時間（分）</label>
+          <input type="number" class="form-input" id="q-mins" value="90" min="0">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="quickLog()">✅ 記録する</button>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="tab" id="tab-schedule">
+      <div class="card">
+        <div class="card-title">📅 学習スケジュール</div>
+        <div class="alert alert-info mb-3">🔴 本日がハイライト表示されます</div>
+        <div class="schedule-wrap">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>日付</th><th>曜</th><th>時間</th><th>内容</th><th>動画</th><th>完了</th>
+              </tr>
+            </thead>
+            <tbody id="sched-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div class="tab" id="tab-checklist">
+      <div id="checklist-content"></div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="tab" id="tab-timer">
+      <div class="card">
+        <div class="card-title">⏱ ポモドーロタイマー</div>
+        <div class="timer-wrap">
+          <div class="pomo-ring">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle fill="none" stroke="var(--border)" stroke-width="10" cx="70" cy="70" r="60"/>
+              <circle fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"
+                cx="70" cy="70" r="60"
+                stroke-dasharray="377"
+                stroke-dashoffset="377"
+                id="ring-circle"/>
+            </svg>
+            <div class="ring-label">
+              <div style="font-size:0.7rem;color:var(--muted)" id="ring-pct">100%</div>
+            </div>
+          </div>
+          <div class="timer-display" id="timer-disp">25:00</div>
+          <div class="timer-mode-label" id="timer-mode">🎯 集中タイム</div>
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="timer-btn" onclick="timerToggle()">▶ 開始</button>
+            <button class="btn btn-outline" onclick="timerReset()">↺ リセット</button>
+          </div>
+          <div class="timer-controls">
+            <button class="btn btn-secondary btn-sm" onclick="timerSet('work')">集中25分</button>
+            <button class="btn btn-secondary btn-sm" onclick="timerSet('short')">休憩5分</button>
+            <button class="btn btn-secondary btn-sm" onclick="timerSet('long')">長休憩15分</button>
+          </div>
+          <div class="mt-2 text-muted">完了: <strong id="pomo-ct">0</strong> ポモドーロ</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 学習ブロックガイド</div>
+        <div class="recovery-block">
+          <div class="recovery-title">🌅 朝学習（90分）</div>
+          <ul class="recovery-list">
+            <li>0〜25分：動画視聴①</li>
+            <li>25〜30分：休憩・ストレッチ</li>
+            <li>30〜55分：動画視聴②</li>
+            <li>55〜60分：休憩</li>
+            <li>60〜85分：要点ノート整理</li>
+            <li>85〜90分：翌朝の準備</li>
+          </ul>
+        </div>
+        <div class="recovery-block" style="margin-bottom:0">
+          <div class="recovery-title">🌙 夜学習（90分）</div>
+          <ul class="recovery-list">
+            <li>0〜25分：朝の復習（アクティブリコール）</li>
+            <li>25〜30分：休憩</li>
+            <li>30〜55分：新動画視聴</li>
+            <li>55〜60分：休憩</li>
+            <li>60〜85分：問題演習</li>
+            <li>85〜90分：明日の計画確認</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="tab" id="tab-log">
+      <div class="card">
+        <div class="card-title">📝 学習記録を追加</div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">日付</label>
+            <input type="date" class="form-input" id="log-date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">科目</label>
+            <select class="form-select" id="log-subj">
+              <option value="grammar">文法</option>
+              <option value="phonics">音声</option>
+              <option value="social">社会・心理</option>
+              <option value="lang">言語と教育</option>
+              <option value="ict">教育とICT</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">完了動画数</label>
+            <input type="number" class="form-input" id="log-vids" value="2" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">学習時間（分）</label>
+            <input type="number" class="form-input" id="log-mins" value="90" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メモ</label>
+          <textarea id="log-memo" placeholder="今日の気づき、学んだこと..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="addLog()">📝 記録する</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 学習履歴</div>
+        <div class="form-row-2 mb-3">
+          <div style="text-align:center;padding:12px;background:var(--paper);border-radius:8px;border:1px solid var(--border)">
+            <div style="font-family:'Noto Serif JP';font-size:1.5rem;font-weight:900" id="log-total-v">0本</div>
+            <div class="text-muted">総完了動画</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--paper);border-radius:8px;border:1px solid var(--border)">
+            <div style="font-family:'Noto Serif JP';font-size:1.5rem;font-weight:900" id="log-total-h">0h</div>
+            <div class="text-muted">総学習時間</div>
+          </div>
+        </div>
+        <div id="log-list"></div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="tab" id="tab-report">
+      <div class="quote-card">
+        <div class="quote-text">完璧な計画より、不完全な実行を<br>毎日続けることが合格への道</div>
+        <div class="quote-author">— あなたの専属学習コーチより</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 本日の学習報告</div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">完了動画数</label>
+            <input type="number" class="form-input" id="rep-vids" value="2" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">学習時間（分）</label>
+            <input type="number" class="form-input" id="rep-mins" value="90" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">今日の調子</label>
+          <select class="form-select" id="rep-mood">
+            <option value="5">5 - 絶好調！完璧にできた</option>
+            <option value="4">4 - 順調、ほぼ計画通り</option>
+            <option value="3" selected>3 - 普通、まあまあ</option>
+            <option value="2">2 - 辛かった、あまりできず</option>
+            <option value="1">1 - ボロボロ、ほぼ手つかず</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">コメント</label>
+          <textarea id="rep-comment" placeholder="今日の学習で感じたこと..."></textarea>
+        </div>
+        <button class="btn btn-gold btn-block" onclick="genCoach()">💬 コーチの評価を受ける</button>
+      </div>
+
+      <div class="card" id="coach-card" style="display:none">
+        <div class="card-title">🏋️ コーチからのフィードバック</div>
+        <div class="coach-bubble" id="coach-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="showTab('dashboard',this)">
+      <span class="nav-icon">📊</span>ダッシュ
+    </button>
+    <button class="nav-item" onclick="showTab('schedule',this)">
+      <span class="nav-icon">📅</span>予定
+    </button>
+    <button class="nav-item" onclick="showTab('checklist',this)">
+      <span class="nav-icon">✅</span>チェック
+    </button>
+    <button class="nav-item" onclick="showTab('timer',this)">
+      <span class="nav-icon">⏱</span>タイマー
+    </button>
+    <button class="nav-item" onclick="showTab('log',this)">
+      <span class="nav-icon">📝</span>記録
+    </button>
+    <button class="nav-item" onclick="showTab('report',this)">
+      <span class="nav-icon">💬</span>コーチ
+    </button>
+  </nav>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, onSnapshot }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ============================================================
+// FIREBASE CONFIG
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCM0KIiwiHprS1jlwgoSpjTLcww42JZjuc",
+  authDomain: "japanese-study-app-b1b0f.firebaseapp.com",
+  projectId: "japanese-study-app-b1b0f",
+  storageBucket: "japanese-study-app-b1b0f.firebasestorage.app",
+  messagingSenderId: "396303966183",
+  appId: "1:396303966183:web:74f4c7751146ab6281e742"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+const TOTAL_VIDEOS = 900;
+const EXAM_DATE = new Date('2026-11-16');
+const CLASS_START = new Date('2026-07-08');
+
+const SUBJECTS = [
+  { id:'grammar', name:'文法',     color:'#e74c3c', priority:'high' },
+  { id:'phonics', name:'音声',     color:'#9b59b6', priority:'high' },
+  { id:'social',  name:'社会・心理',color:'#3498db', priority:'mid'  },
+  { id:'lang',    name:'言語と教育',color:'#27ae60', priority:'mid'  },
+  { id:'ict',     name:'教育とICT',color:'#f39c12', priority:'low'  },
+];
+
+const SUBJ_NAMES = { grammar:'文法', phonics:'音声', social:'社会・心理', lang:'言語と教育', ict:'教育とICT' };
+
+const UNIT_NAMES = {
+  grammar:['日本語の文字と表記','品詞・語彙','助詞の用法','動詞の活用と形','形容詞・副詞','文型と構造','複文・接続表現','待遇表現・敬語','テンス・アスペクト','モダリティと談話'],
+  phonics:['音声学の基礎','母音の分類','子音の分類','アクセントの仕組み','イントネーション','リズムと音節','促音・長音','音声変化と連接','音声指導の方法','音声教材の活用'],
+  social: ['社会言語学の基礎','言語と文化','多文化共生','異文化コミュニケーション','日本語の社会的変化','学習者心理','モチベーション理論','不安とアファメーション','グループダイナミクス','学習ストラテジー'],
+  lang:   ['言語習得理論','第二言語習得','教授法の歴史','コミュニカティブ・アプローチ','タスクベース教授法','カリキュラムデザイン','シラバスの種類','教材分析','誤用分析','フィードバックの方法'],
+  ict:    ['ICTと教育の関係','デジタル教材の種類','LMSの活用','オンライン授業設計','動画教材の制作','SNSと言語学習','AIと日本語教育','アクセシビリティ','著作権と教育','ICT評価と課題'],
+};
+
+const SCHEDULE = [
+  {date:'2026-06-06',dow:'土',hours:9, subject:'grammar',content:'文法 単元1〜2',    videos:6, cum:6},
+  {date:'2026-06-07',dow:'日',hours:7, subject:'grammar',content:'文法 単元3〜4',    videos:5, cum:11},
+  {date:'2026-06-08',dow:'月',hours:3, subject:'grammar',content:'文法 単元4続き',   videos:2, cum:13},
+  {date:'2026-06-09',dow:'火',hours:3, subject:'grammar',content:'文法 単元5',       videos:2, cum:15},
+  {date:'2026-06-10',dow:'水',hours:0, subject:'blocked',content:'🚫 学習不可期間',  videos:0, cum:15, blocked:true},
+  {date:'2026-06-11',dow:'木',hours:0, subject:'blocked',content:'🚫 学習不可期間',  videos:0, cum:15, blocked:true},
+  {date:'2026-06-12',dow:'金',hours:0, subject:'blocked',content:'🚫 学習不可期間',  videos:0, cum:15, blocked:true},
+  {date:'2026-06-13',dow:'土',hours:0, subject:'blocked',content:'🚫 学習不可期間',  videos:0, cum:15, blocked:true},
+  {date:'2026-06-14',dow:'日',hours:0, subject:'blocked',content:'🚫 学習不可期間',  videos:0, cum:15, blocked:true},
+  {date:'2026-06-15',dow:'月',hours:3, subject:'grammar',content:'文法 単元6',       videos:2, cum:17},
+  {date:'2026-06-16',dow:'火',hours:3, subject:'grammar',content:'文法 単元7',       videos:2, cum:19},
+  {date:'2026-06-17',dow:'水',hours:3, subject:'grammar',content:'文法 単元8',       videos:2, cum:21},
+  {date:'2026-06-18',dow:'木',hours:3, subject:'grammar',content:'文法 単元9',       videos:2, cum:23},
+  {date:'2026-06-19',dow:'金',hours:3, subject:'grammar',content:'文法 単元10',      videos:2, cum:25},
+  {date:'2026-06-20',dow:'土',hours:9, subject:'phonics',content:'文法総復習＋音声 単元1〜2',videos:6,cum:31},
+  {date:'2026-06-21',dow:'日',hours:7, subject:'phonics',content:'音声 単元3〜5',    videos:5, cum:36},
+  {date:'2026-06-22',dow:'月',hours:3, subject:'phonics',content:'音声 単元6',       videos:2, cum:38},
+  {date:'2026-06-23',dow:'火',hours:3, subject:'phonics',content:'音声 単元7',       videos:2, cum:40},
+  {date:'2026-06-24',dow:'水',hours:3, subject:'phonics',content:'音声 単元8',       videos:2, cum:42},
+  {date:'2026-06-25',dow:'木',hours:3, subject:'phonics',content:'音声 単元9',       videos:2, cum:44},
+  {date:'2026-06-26',dow:'金',hours:3, subject:'phonics',content:'音声 単元10',      videos:2, cum:46},
+  {date:'2026-06-27',dow:'土',hours:9, subject:'social', content:'音声総復習＋社会・心理 単元1〜2',videos:6,cum:52},
+  {date:'2026-06-28',dow:'日',hours:7, subject:'social', content:'社会・心理 単元3〜5',videos:5,cum:57},
+  {date:'2026-06-29',dow:'月',hours:3, subject:'social', content:'社会・心理 単元6', videos:2, cum:59},
+  {date:'2026-06-30',dow:'火',hours:3, subject:'social', content:'社会・心理 単元7', videos:2, cum:61},
+  {date:'2026-07-01',dow:'水',hours:3, subject:'social', content:'社会・心理 単元8', videos:2, cum:63},
+  {date:'2026-07-02',dow:'木',hours:3, subject:'social', content:'社会・心理 単元9', videos:2, cum:65},
+  {date:'2026-07-03',dow:'金',hours:3, subject:'social', content:'社会・心理 単元10',videos:2, cum:67},
+  {date:'2026-07-04',dow:'土',hours:9, subject:'lang',   content:'社会・心理総復習＋言語と教育 単元1〜2',videos:6,cum:73},
+  {date:'2026-07-05',dow:'日',hours:7, subject:'lang',   content:'言語と教育 単元3〜6',videos:5,cum:78},
+  {date:'2026-07-06',dow:'月',hours:3, subject:'lang',   content:'言語と教育 単元7〜8',videos:2,cum:80},
+  {date:'2026-07-07',dow:'火',hours:3, subject:'lang',   content:'全体復習・授業準備',  videos:0,cum:80,review:true},
+  {date:'2026-07-08',dow:'水',hours:0, subject:'class',  content:'🎓 TCJ授業開始！',    videos:0,cum:80,milestone:true},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let STATE = {
+  subjectVideos: {grammar:0,phonics:0,social:0,lang:0,ict:0},
+  completedDays: {},
+  completedUnits: {},
+  logs: [],
+  pomodoroCount: 0,
+  weekHours: [0,0,0,0,0,0,0],
+  streak: 0,
+  lastLogDate: null,
+};
+
+let currentUser = null;
+let saveTimeout = null;
+let unsubSnapshot = null;
+
+// ============================================================
+// FIREBASE AUTH
+// ============================================================
+window.signInWithGoogle = async () => {
+  const provider = new GoogleAuthProvider();
+  try {
+    await signInWithPopup(auth, provider);
+  } catch(e) {
+    console.error(e);
+    toast('ログインに失敗しました');
+  }
+};
+
+window.userSignOut = async () => {
+  if (!confirm('ログアウトしますか？')) return;
+  if (unsubSnapshot) unsubSnapshot();
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, async (user) => {
+  document.getElementById('loading-overlay').style.display = 'none';
+  if (user) {
+    currentUser = user;
+    showApp(user);
+    await loadFromFirestore(user.uid);
+  } else {
+    currentUser = null;
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').classList.remove('visible');
+  }
+});
+
+function showApp(user) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+
+  // Avatar
+  const wrap = document.getElementById('user-avatar-wrap');
+  if (user.photoURL) {
+    wrap.innerHTML = `<img class="user-avatar" src="${user.photoURL}" onclick="userSignOut()" title="ログアウト">`;
+  } else {
+    const ini = (user.displayName || user.email || 'U')[0].toUpperCase();
+    wrap.innerHTML = `<div class="user-avatar-placeholder" onclick="userSignOut()" title="ログアウト">${ini}</div>`;
+  }
+}
+
+// ============================================================
+// FIRESTORE
+// ============================================================
+async function loadFromFirestore(uid) {
+  setSyncStatus('syncing', '同期中...');
+
+  const ref = doc(db, 'users', uid, 'data', 'main');
+
+  // Real-time listener
+  unsubSnapshot = onSnapshot(ref, (snap) => {
+    if (snap.exists()) {
+      const data = snap.data();
+      STATE = { ...STATE, ...data };
+      renderAll();
+      setSyncStatus('online', '同期済み');
+    } else {
+      renderAll();
+      setSyncStatus('online', 'データなし（新規）');
+    }
+  }, (err) => {
+    console.error(err);
+    setSyncStatus('', 'オフライン');
+  });
+}
+
+async function saveToFirestore() {
+  if (!currentUser) return;
+  setSyncStatus('syncing', '保存中...');
+  try {
+    const ref = doc(db, 'users', currentUser.uid, 'data', 'main');
+    await setDoc(ref, STATE, { merge: true });
+    setSyncStatus('online', '保存完了');
+  } catch(e) {
+    console.error(e);
+    setSyncStatus('', '保存失敗');
+    toast('⚠️ 保存に失敗しました。再試行します...');
+    setTimeout(saveToFirestore, 3000);
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(saveToFirestore, 1200);
+}
+
+function setSyncStatus(type, text) {
+  const dot = document.getElementById('sync-dot');
+  const t = document.getElementById('sync-text');
+  dot.className = 'sync-dot' + (type ? ' ' + type : '');
+  t.textContent = text;
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmtDate(d) { return d.toISOString().slice(0,10); }
+function todayStr() { return fmtDate(new Date()); }
+
+function totalVideos() { return Object.values(STATE.subjectVideos).reduce((a,b)=>a+b,0); }
+function totalHours() { return STATE.logs.reduce((a,l)=>a+(l.mins||0),0)/60; }
+
+function updateStreak(dateStr) {
+  if (STATE.lastLogDate === dateStr) return;
+  if (!STATE.lastLogDate) { STATE.streak = 1; }
+  else {
+    const diff = Math.round((new Date(dateStr) - new Date(STATE.lastLogDate)) / 86400000);
+    STATE.streak = diff === 1 ? STATE.streak + 1 : 1;
+  }
+  STATE.lastLogDate = dateStr;
+}
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+window.showTab = (id, btn) => {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+};
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  updateCountdown();
+  renderDashboard();
+  renderSchedule();
+  renderChecklist();
+  renderLog();
+}
+
+function updateCountdown() {
+  const days = Math.max(0, Math.ceil((EXAM_DATE - new Date()) / 86400000));
+  document.getElementById('cd-exam').textContent = days + '日';
+  document.getElementById('log-date').value = todayStr();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const done = totalVideos();
+  const pct = Math.round(done / TOTAL_VIDEOS * 100);
+  const hrs = totalHours().toFixed(1);
+
+  document.getElementById('d-done').textContent = done;
+  document.getElementById('d-pct').textContent = pct + '%';
+  document.getElementById('d-remain').textContent = '残り' + (TOTAL_VIDEOS - done) + '本';
+  document.getElementById('d-hours').textContent = hrs + 'h';
+  document.getElementById('d-streak').textContent = STATE.streak;
+
+  // Subject bars
+  const sbEl = document.getElementById('subject-bars');
+  sbEl.innerHTML = SUBJECTS.map(s => {
+    const v = STATE.subjectVideos[s.id] || 0;
+    const p = Math.min(100, Math.round(v / 180 * 100));
+    const badge = s.priority === 'high'
+      ? '<span class="priority-badge priority-high">最優先</span>'
+      : s.priority === 'mid'
+      ? '<span class="priority-badge priority-mid">第2優先</span>'
+      : '<span class="priority-badge priority-low">第3優先</span>';
+    return `<div class="subject-item">
+      <div class="subject-header">
+        <div class="subject-name"><span class="dot" style="background:${s.color}"></span>${s.name} ${badge}</div>
+        <div style="font-size:0.75rem;color:var(--muted)">${v}/180本</div>
+      </div>
+      <div class="progress-text"><span>${p}%</span><span>残り${180-v}本</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${p}%;background:${s.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Week chart
+  const maxH = Math.max(...STATE.weekHours, 1);
+  document.getElementById('week-chart').innerHTML = STATE.weekHours.map((h, i) => {
+    const p = h / maxH * 100;
+    const target = i >= 5 ? 9 : 3;
+    const color = h >= target ? '#27ae60' : h > 0 ? '#e67e22' : 'var(--border)';
+    return `<div class="week-bar-item"><div class="week-bar-fill" style="height:${p}%;background:${color}"></div></div>`;
+  }).join('');
+
+  const wTotal = STATE.weekHours.reduce((a,b)=>a+b,0).toFixed(1);
+  document.getElementById('week-total').textContent = `今週: ${wTotal}時間`;
+
+  // Today task
+  const ts = SCHEDULE.find(r => r.date === todayStr());
+  const tEl = document.getElementById('today-task');
+  if (ts && !ts.blocked && !ts.milestone) {
+    const done78 = STATE.completedDays[ts.date];
+    tEl.innerHTML = `
+      <div class="alert ${done78 ? 'alert-success' : 'alert-warning'} mb-3">
+        ${done78 ? '✅ 本日の学習完了！お疲れ様です' : '⏰ 今日のタスクが待っています'}
+      </div>
+      <div class="checklist-item ${done78 ? 'done' : ''}" onclick="toggleDay('${ts.date}')">
+        <div class="checklist-cb">${done78 ? '✓' : ''}</div>
+        <div><div class="checklist-text">${ts.content}</div>
+        <div class="checklist-meta">⏱ ${ts.hours}時間 ／ 📹 ${ts.videos}本</div></div>
+      </div>`;
+  } else if (ts && ts.blocked) {
+    tEl.innerHTML = `<div class="alert alert-danger">🚫 本日は学習不可期間です。ゆっくり休んでください。</div>`;
+  } else if (ts && ts.milestone) {
+    tEl.innerHTML = `<div class="alert alert-success">🎓 TCJ授業開始日です！頑張りましょう！</div>`;
+  } else {
+    tEl.innerHTML = `<div class="text-muted">本日はスケジュール対象外です。自主学習を続けましょう。</div>`;
+  }
+
+  // Alerts
+  renderAlerts();
+}
+
+function renderAlerts() {
+  const el = document.getElementById('dash-alerts');
+  const done = totalVideos();
+  const ts = SCHEDULE.find(r => r.date === todayStr());
+  const alerts = [];
+  if (ts && done < ts.cum * 0.85 && !ts.blocked) {
+    alerts.push(`<div class="alert alert-warning">⚠️ 計画より <strong>${ts.cum - done}本</strong> 遅れています</div>`);
+  }
+  if (STATE.streak >= 7) {
+    alerts.push(`<div class="alert alert-success">🔥 <strong>${STATE.streak}日連続</strong>学習継続中！</div>`);
+  }
+  const daysToClass = Math.ceil((CLASS_START - new Date()) / 86400000);
+  if (daysToClass > 0 && daysToClass <= 7) {
+    alerts.push(`<div class="alert alert-info">🎓 授業開始まで残り<strong>${daysToClass}日</strong>！</div>`);
+  }
+  el.innerHTML = alerts.join('');
+}
+
+window.toggleDay = (dateStr) => {
+  STATE.completedDays[dateStr] = !STATE.completedDays[dateStr];
+  scheduleSave();
+  renderDashboard();
+  renderSchedule();
+};
+
+window.quickLog = () => {
+  const subj = document.getElementById('q-subj').value;
+  const vids = parseInt(document.getElementById('q-vids').value) || 0;
+  const mins = parseInt(document.getElementById('q-mins').value) || 0;
+  const ds = todayStr();
+
+  STATE.subjectVideos[subj] = (STATE.subjectVideos[subj] || 0) + vids;
+  STATE.logs.unshift({ date: ds, subject: subj, videos: vids, mins, memo: '' });
+
+  const dow = new Date().getDay();
+  const idx = dow === 0 ? 6 : dow - 1;
+  STATE.weekHours[idx] = +((STATE.weekHours[idx] || 0) + mins / 60).toFixed(2);
+
+  updateStreak(ds);
+  STATE.completedDays[ds] = true;
+  scheduleSave();
+  renderDashboard();
+  renderLog();
+  toast('✅ 記録しました！お疲れ様です！');
+};
+
+// ============================================================
+// SCHEDULE
+// ============================================================
+function renderSchedule() {
+  const ts = todayStr();
+  const tbody = document.getElementById('sched-body');
+  const colors = {grammar:'#e74c3c',phonics:'#9b59b6',social:'#3498db',lang:'#27ae60',ict:'#f39c12'};
+
+  tbody.innerHTML = SCHEDULE.map(r => {
+    const isToday = r.date === ts;
+    const isDone = STATE.completedDays[r.date];
+    const isWknd = r.dow === '土' || r.dow === '日';
+
+    let rowCls = r.blocked ? 'blocked' : isToday ? 'today' : isDone ? 'done-row' : isWknd ? 'weekend' : '';
+    let dowBadge = isToday
+      ? `<span class="day-badge day-today">${r.dow}</span>`
+      : r.blocked ? `<span class="day-badge day-blocked">${r.dow}</span>`
+      : r.dow === '土' ? `<span class="day-badge day-sat">${r.dow}</span>`
+      : r.dow === '日' ? `<span class="day-badge day-sun">${r.dow}</span>`
+      : `<span class="day-badge day-week">${r.dow}</span>`;
+
+    const dot = colors[r.subject] ? `<span class="dot" style="background:${colors[r.subject]};margin-right:4px"></span>` : '';
+    const checkBtn = (!r.blocked && !r.milestone)
+      ? `<button class="btn btn-sm ${isDone ? 'btn-success' : 'btn-outline'}" onclick="window.toggleDay('${r.date}')" style="font-size:0.68rem;padding:4px 10px">${isDone ? '✓' : '完了'}</button>`
+      : '';
+
+    return `<tr class="${rowCls}">
+      <td style="white-space:nowrap;font-size:0.75rem">${r.date.slice(5)}</td>
+      <td>${dowBadge}</td>
+      <td style="font-size:0.75rem">${r.hours > 0 ? r.hours+'h' : '-'}</td>
+      <td style="font-size:0.75rem">${dot}${r.content}</td>
+      <td style="font-size:0.75rem;text-align:center">${r.videos > 0 ? r.videos+'本' : '-'}</td>
+      <td>${checkBtn}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// CHECKLIST
+// ============================================================
+function renderChecklist() {
+  const el = document.getElementById('checklist-content');
+  el.innerHTML = SUBJECTS.map(s => {
+    const units = UNIT_NAMES[s.id];
+    const completedCount = units.filter((_, i) => STATE.completedUnits[s.id + '-' + i]).length;
+    return `<div class="card">
+      <div class="card-title"><span class="dot" style="background:${s.color}"></span> ${s.name}（${completedCount}/10単元）</div>
+      ${units.map((name, i) => {
+        const key = s.id + '-' + i;
+        const done = STATE.completedUnits[key];
+        return `<div class="checklist-item ${done?'done':''}" onclick="toggleUnit('${key}','${s.id}')">
+          <div class="checklist-cb">${done ? '✓' : ''}</div>
+          <div><div class="checklist-text">単元${i+1}：${name}</div>
+          <div class="checklist-meta">18本の動画 ／ 約7.5時間</div></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+window.toggleUnit = (key, subjId) => {
+  STATE.completedUnits[key] = !STATE.completedUnits[key];
+  const completed = Object.keys(STATE.completedUnits)
+    .filter(k => k.startsWith(subjId + '-') && STATE.completedUnits[k]).length;
+  STATE.subjectVideos[subjId] = completed * 18;
+  scheduleSave();
+  renderChecklist();
+  renderDashboard();
+};
+
+// ============================================================
+// LOG
+// ============================================================
+function renderLog() {
+  const totalV = STATE.logs.reduce((a,l)=>a+l.videos,0);
+  const totalH = (STATE.logs.reduce((a,l)=>a+l.mins,0)/60).toFixed(1);
+  document.getElementById('log-total-v').textContent = totalV + '本';
+  document.getElementById('log-total-h').textContent = totalH + 'h';
+
+  const listEl = document.getElementById('log-list');
+  if (!STATE.logs.length) {
+    listEl.innerHTML = '<div class="text-muted text-center" style="padding:16px">まだ記録がありません</div>';
+    return;
+  }
+  const colors = {grammar:'#e74c3c',phonics:'#9b59b6',social:'#3498db',lang:'#27ae60',ict:'#f39c12'};
+  listEl.innerHTML = STATE.logs.slice(0,30).map(l => `
+    <div class="log-entry">
+      <div class="log-detail">
+        <div class="log-date">${l.date}</div>
+        <span class="dot" style="background:${colors[l.subject]||'#ccc'}"></span>
+        ${SUBJ_NAMES[l.subject]||l.subject} ／ ${l.videos}本
+        ${l.memo ? `<div style="font-size:0.68rem;color:var(--muted);margin-top:2px">${l.memo}</div>` : ''}
+      </div>
+      <div class="log-hours">${(l.mins/60).toFixed(1)}h</div>
+    </div>`).join('');
+}
+
+window.addLog = () => {
+  const date = document.getElementById('log-date').value;
+  const subject = document.getElementById('log-subj').value;
+  const videos = parseInt(document.getElementById('log-vids').value) || 0;
+  const mins = parseInt(document.getElementById('log-mins').value) || 0;
+  const memo = document.getElementById('log-memo').value;
+
+  STATE.subjectVideos[subject] = (STATE.subjectVideos[subject] || 0) + videos;
+  STATE.logs.unshift({ date, subject, videos, mins, memo });
+
+  const dow = new Date(date).getDay();
+  const idx = dow === 0 ? 6 : dow - 1;
+  STATE.weekHours[idx] = +((STATE.weekHours[idx] || 0) + mins / 60).toFixed(2);
+
+  updateStreak(date);
+  STATE.completedDays[date] = true;
+  scheduleSave();
+  renderLog();
+  renderDashboard();
+  document.getElementById('log-memo').value = '';
+  toast('✅ 記録しました！');
+};
+
+// ============================================================
+// COACH
+// ============================================================
+window.genCoach = () => {
+  const videos = parseInt(document.getElementById('rep-vids').value) || 0;
+  const mins = parseInt(document.getElementById('rep-mins').value) || 0;
+  const mood = parseInt(document.getElementById('rep-mood').value);
+  const comment = document.getElementById('rep-comment').value;
+
+  const done = totalVideos();
+  const pct = Math.round(done / TOTAL_VIDEOS * 100);
+  const ts = SCHEDULE.find(r => r.date === todayStr());
+  const planV = ts ? ts.videos : 2;
+  const ach = planV > 0 ? Math.round(videos / planV * 100) : 100;
+
+  let msg = '';
+  if (mood >= 4) msg += `<p>今日は<strong>絶好調</strong>でしたね。素晴らしいです。その集中力を明日も再現できるよう、今夜は十分に休んでください。</p>`;
+  else if (mood === 3) msg += `<p>今日は「まあまあ」だったのですね。それで十分です。合格者の多くは<strong>「普通の日を積み重ねた人」</strong>です。</p>`;
+  else msg += `<p>今日は辛かったのですね。それでも報告してくれたことを評価します。<strong>辛い日に続けられる人が合格する</strong>のです。</p>`;
+
+  msg += `<p>📊 達成率：<strong>${ach}%</strong>（${videos}本 ／ 計画${planV}本）${ach >= 100 ? ' 計画通り！' : ach >= 70 ? ' もう少し！' : ' 明日リカバリーしましょう。'}</p>`;
+  msg += `<p>⏱ 学習時間 ${(mins/60).toFixed(1)}時間 は${mins >= 150 ? '<strong>非常に良い</strong>です。' : mins >= 60 ? '<strong>合格ライン</strong>です。' : '少ないです。明日は朝学習を必ず実施してください。'}</p>`;
+  msg += `<p>📈 全体進捗：<strong>${pct}%</strong>（${done}本）。${pct < 5 ? '序盤戦。焦らず積み上げましょう。' : pct < 30 ? '着実に前進しています。' : '大きな進歩です！'}</p>`;
+
+  const tomorrowStr = fmtDate(new Date(Date.now() + 86400000));
+  const tmr = SCHEDULE.find(r => r.date === tomorrowStr);
+  if (tmr && !tmr.blocked) msg += `<p>📋 <strong>明日のタスク</strong>：${tmr.content}（${tmr.hours}時間・${tmr.videos}本）</p>`;
+
+  if (comment) msg += `<p>📝 「${comment}」について：どんな状況でも学習の優先順位を下げないことが合格への鍵です。</p>`;
+
+  const closes = [
+    '今日の学習は必ず試験本番で活きます。お疲れ様でした。',
+    '一日一日の積み重ねが合格を引き寄せます。明日も頑張りましょう。',
+    '継続は力なりです。今夜はゆっくり休んでください。',
+  ];
+  msg += `<p>${closes[Math.floor(Math.random() * closes.length)]}</p>`;
+
+  const card = document.getElementById('coach-card');
+  document.getElementById('coach-msg').innerHTML = msg;
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// ============================================================
+// TIMER
+// ============================================================
+let timerInterval = null;
+let timerRunning = false;
+let timerTotal = 25 * 60;
+let timerLeft = 25 * 60;
+let timerIsWork = true;
+
+window.timerSet = (mode) => {
+  timerReset();
+  if (mode === 'work') { timerTotal = 25*60; timerLeft = 25*60; timerIsWork = true; }
+  else if (mode === 'short') { timerTotal = 5*60; timerLeft = 5*60; timerIsWork = false; }
+  else { timerTotal = 15*60; timerLeft = 15*60; timerIsWork = false; }
+  updateTimerUI();
+};
+
+window.timerToggle = () => {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-btn').textContent = '▶ 再開';
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-btn').textContent = '⏸ 一時停止';
+    timerInterval = setInterval(() => {
+      timerLeft--;
+      if (timerLeft <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('timer-btn').textContent = '▶ 開始';
+        if (timerIsWork) {
+          STATE.pomodoroCount = (STATE.pomodoroCount || 0) + 1;
+          scheduleSave();
+        }
+        timerLeft = 0;
+        updateTimerUI();
+        toast(timerIsWork ? '🎉 集中タイム完了！休憩しましょう。' : '💪 休憩終了！次のポモドーロへ。');
+        return;
+      }
+      updateTimerUI();
+    }, 1000);
+  }
+};
+
+window.timerReset = () => {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerLeft = timerTotal;
+  document.getElementById('timer-btn').textContent = '▶ 開始';
+  updateTimerUI();
+};
+
+function updateTimerUI() {
+  const m = Math.floor(timerLeft / 60);
+  const s = timerLeft % 60;
+  document.getElementById('timer-disp').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const pct = timerLeft / timerTotal;
+  const circ = 377;
+  document.getElementById('ring-circle').style.strokeDashoffset = circ * (1 - pct);
+  document.getElementById('ring-circle').style.stroke = timerIsWork ? 'var(--accent)' : 'var(--success)';
+  document.getElementById('ring-pct').textContent = Math.round(pct * 100) + '%';
+  document.getElementById('timer-mode').textContent = timerIsWork ? '🎯 集中タイム' : '☕ 休憩タイム';
+  document.getElementById('pomo-ct').textContent = STATE.pomodoroCount || 0;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateTimerUI();
+document.getElementById('log-date').value = fmtDate(new Date());
+
+</script>
+</body>
+</html>
